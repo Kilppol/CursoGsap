@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>GSAP Curso de midudev</title>
+		<style>
+			body {
+				background: #222;
+				font-family: system-ui;
+				height: 2000px;
+				width: 100vw;
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 10px;
+				img {
+					aspect-ratio: 1/1;
+					width: 100%;
+					border-radius: 12px;
+				}
+			}
+			.box {
+				width: 75px;
+				height: 75px;
+				background: #09f;
+				border-radius: 12px;
+				margin-bottom: 4px;
+
+				&.purple {
+					background: rebeccapurple;
+				}
+
+				&.yellow {
+					background: yellow;
+				}
+			}
+			#log {
+				color: aliceblue;
+			}
+			h1 {
+				color: #fff;
+				text-align: center;
+				text-wrap: balance;
+				position: fixed;
+				top: 35%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				font-size: 15vw;
+				width: 100%;
+			}
+			canvas {
+				position: fixed;
+				left: 50%;
+				top: 40%;
+				transform: translate(-50%, -50%);
+				aspect-ratio: 1068 / 600;
+				width: 100%;
+			}
+		</style>
+	</head>
+	<body>
+		<h1 class="title">AirPods Pro</h1>
+		<canvas id="hero"> </canvas>
+
+		<!-- <h1 class="text">
+			El código es poesía, pero también puede ser magia visual con GSAP
+		</h1> -->
+		<!-- <div class="grid">
+			<img
+				src="https://cdn.marvel.com/u/prod/marvel/i/mg/9/30/538cd33e15ab7/standard_incredible.jpg"
+			/>
+			<img
+				src="https://cdn.marvel.com/u/prod/marvel/i/mg/3/e0/661e9b6428e34/standard_incredible.jpg"
+			/>
+			<img
+				src="https://cdn.marvel.com/u/prod/marvel/i/mg/3/a0/537ba3793915b/standard_incredible.jpg"
+			/>
+			<img
+				src="https://cdn.marvel.com/u/prod/marvel/i/mg/5/c0/537ba730e05e0/standard_incredible.jpg"
+			/>
+			<img
+				src="https://cdn.marvel.com/u/prod/marvel/i/mg/c/10/537ba5ff07aa4/standard_incredible.jpg"
+			/>
+			<img
+				src="https://cdn.marvel.com/u/prod/marvel/i/mg/2/60/537bcaef0f6cf/standard_incredible.jpg"
+			/>
+			<img
+				src="https://cdn.marvel.com/u/prod/marvel/i/mg/c/10/537babe1c1f66/standard_incredible.jpg"
+			/>
+			<img
+				src="https://cdn.marvel.com/u/prod/marvel/i/mg/6/b0/662c2568c6e0f/standard_incredible.jpg"
+			/>
+			<img src="https://cdn.marvel.com/content/1x/433ybv_com_crd_01.jpg" />
+		</div> -->
+		<!-- <div class="box purple"></div>
+		<div class="box blue"></div>
+		<div class="box yellow"></div>
+
+		<footer>
+			<button id="play">Reproducir</button>
+			<button id="pause">Pausar</button>
+			<button id="resume">Reanudar</button>
+			<button id="reverse">Reversa</button>
+			<button id="restart">Reiniciar</button>
+			<button id="turbo">Turbo</button>
+		</footer>
+
+		<small id="log"></small> -->
+		<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+		<script>
+			gsap.registerPlugin(SplitText, ScrollTrigger);
+			gsap.to('.title', {
+				scale: 1.5,
+				autoAlpha: 0,
+				scrollTrigger: {
+					// markers: true, // muestra los marcadores de inicio y fin
+					start: 'center center',
+					scrub: 0.5, // suaviza la animación al hacer scroll
+				},
+			});
+
+			const canvas = document.getElementById('hero');
+			const ctx = canvas.getContext('2d');
+			canvas.width = 1068;
+			canvas.height = 600;
+
+			const TOTAL_FRAMES = 65;
+
+			const createURL = (frame) => {
+				const id = frame.toString().padStart(4, 0);
+				return `https://www.apple.com/105/media/us/airpods-pro/2022/d2deeb8e-83eb-48ea-9721-f567cf0fffa8/anim/hero/medium/${id}.png`;
+			};
+
+			const images = Array.from({ length: TOTAL_FRAMES }, (_, i) => {
+				const img = new Image();
+				img.src = createURL(i);
+
+				return img;
+			});
+			const airdpods = {
+				frame: 0,
+			};
+			gsap.to(airdpods, {
+				frame: TOTAL_FRAMES - 1,
+				ease: 'none',
+				snap: 'frame',
+				scrollTrigger: {
+					scrub: 0.5,
+				},
+				onUpdate: render,
+			});
+
+			images[0].onload = () => render();
+
+			function render() {
+				ctx.clearRect(0, 0, canvas.width, canvas.height);
+				ctx.drawImage(images[airdpods.frame], 0, 0);
+			}
+
+			// *** Animación de texto con SplitText
+			// gsap.registerPlugin(SplitText);
+			// const text = new SplitText('.text', {
+			// 	type: 'words', // chars, words, lines
+			// 	// linesClass: 'line',
+			// 	// wordsClass: 'word',
+			// 	// charsClass: 'char',
+			// });
+			// gsap.from(text.words, {
+			// 	duration: 1,
+			// 	// opacity: 0,
+			// 	y: 10,
+			// 	stagger: 0.1, // segundos entre animación de cada palabra
+			// 	autoAlpha: 0,
+			// 	filter: 'blur(10px)',
+			// 	// ease: 'back',
+			// });
+			// *** Timeline de animación
+			// const tl = gsap.timeline({
+			// 	defaults: {
+			// 		duration: 2,
+			// 		ease: 'bounce',
+			// 	},
+			// });
+			// tl.to('.box.purple', {
+			// 	x: 200,
+			// })
+			// 	.to(
+			// 		'.box.blue',
+			// 		{
+			// 			y: -80,
+			// 		},
+			// 		'<' // el -= 1 significa que se ejecuta antes de 1 segundo de la animación anterior
+			// 	) // el < significa que se ejecuta al mismo tiempo que la animación anterior
+			// 	// el += significa que se ejecuta después de la animación anterior
+			// 	// valores absolutos
+			// 	.to(
+			// 		'.box.yellow',
+			// 		{
+			// 			y: -158,
+			// 			x: 100,
+			// 		},
+			// 		'<'
+			// 	);
+
+			// window.play.onclick = () => {
+			// 	tl.play();
+			// 	window.log.innerHTML += 'play <br>';
+			// };
+			// window.pause.onclick = () => {
+			// 	tl.pause();
+			// 	window.log.innerHTML += 'pause <br>';
+			// };
+			// window.resume.onclick = () => {
+			// 	tl.resume();
+			// 	window.log.innerHTML += 'resume <br>';
+			// };
+			// window.reverse.onclick = () => {
+			// 	tl.reverse();
+			// 	window.log.innerHTML += 'reverse <br>';
+			// };
+			// window.restart.onclick = () => {
+			// 	tl.restart();
+			// 	window.log.innerHTML += 'restart <br>';
+			// };
+			// window.turbo.onclick = () => {
+			// 	tl.timeScale(2);
+			// 	window.log.innerHTML += 'turbo <br>';
+			// };
+			// gsap.to('.grid img', {
+			// 	duration: 1,
+			// 	scale: 0.9,
+			// 	opacity: 0,
+			// 	stagger: {
+			// 		each: 1,
+			// 		repeat: -1, // esto es para que se repita de manera infinita
+			// 		yoyo: true,
+			// 		grid: 'auto',
+			// 		from: 'center',
+			// 	},
+			// });
+		</script>
+	</body>
+</html>
